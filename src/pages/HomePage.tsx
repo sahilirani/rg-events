@@ -14,17 +14,25 @@ const SERVICES_PREVIEW = [
   { slug: 'led-decoration', icon: '💡', name: 'LED Decoration', desc: 'Modern LED displays & decor' },
 ]
 
+const FALLBACK_TESTIMONIALS: Testimonial[] = [
+  { id: 1, customerName: 'Priya & Rahul Sharma',    feedback: 'RG Events made our wedding absolutely magical! The decorations were beyond our expectations. Every detail was perfect.',          rating: 5 },
+  { id: 2, customerName: 'Meera Patel',              feedback: 'The fog effects for our reception were stunning! Everyone was amazed. RG Events team is incredibly professional.',              rating: 5 },
+  { id: 3, customerName: 'Anita & Suresh Kumar',    feedback: 'Our anniversary celebration was perfect. The team understood our vision and executed it beautifully.',                           rating: 5 },
+  { id: 4, customerName: 'Divya Krishnamurthy',     feedback: 'The Mehandi ceremony decorations were gorgeous. Traditional yet modern touch. Highly recommend RG Events!',                     rating: 5 },
+  { id: 5, customerName: 'Rajesh & Family',         feedback: 'Baby shower decorations were adorable! Every guest loved it. Thank you RG Events for making it special.',                       rating: 5 },
+  { id: 6, customerName: 'Sunita Verma',            feedback: 'The laser light show was absolutely spectacular. Best event we have ever attended!',                                            rating: 5 },
+]
+
 export default function HomePage() {
   const settings = useSettings()
   const [latestPhotos, setLatestPhotos] = useState<MediaItem[]>([])
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([])
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(FALLBACK_TESTIMONIALS)
   const [testimonialIdx, setTestimonialIdx] = useState(0)
   const heroRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    fetch('/api/categories').then(r => r.json()).catch(() => {})
     fetch('/api/media/latest?type=photo&limit=8').then(r => r.json()).then(setLatestPhotos).catch(() => {})
-    fetch('/api/testimonials').then(r => r.json()).then(setTestimonials).catch(() => {})
+    fetch('/api/testimonials').then(r => r.json()).then(data => { if (Array.isArray(data) && data.length > 0) setTestimonials(data) }).catch(() => {})
   }, [])
 
   useEffect(() => {

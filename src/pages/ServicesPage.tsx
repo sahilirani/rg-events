@@ -13,19 +13,42 @@ const SERVICE_ICONS: Record<string, string> = {
   'special-entry': '🎊', 'dance-floor': '🪩'
 }
 
+// Hardcoded fallback — always works even without backend
+const FALLBACK_CATEGORIES: Category[] = [
+  { id: 1,  name: 'Wedding Decoration',         slug: 'wedding',          description: 'Elegant and timeless wedding decorations that transform your venue into a dream setting.',          type: 'traditional', sortOrder: 1 },
+  { id: 2,  name: 'Reception Decoration',        slug: 'reception',        description: 'Stunning reception setups that create the perfect atmosphere for your celebration.',                type: 'traditional', sortOrder: 2 },
+  { id: 3,  name: 'Engagement Ceremony',         slug: 'engagement',       description: 'Beautiful engagement ceremony decorations to mark your special beginning.',                        type: 'traditional', sortOrder: 3 },
+  { id: 4,  name: 'Anniversary Celebrations',    slug: 'anniversary',      description: 'Celebrate your milestones with beautiful anniversary decorations.',                                type: 'traditional', sortOrder: 4 },
+  { id: 5,  name: 'Birthday Parties',            slug: 'birthday',         description: 'Fun and vibrant birthday party setups for all ages.',                                              type: 'traditional', sortOrder: 5 },
+  { id: 6,  name: 'Haldi Ceremony',              slug: 'haldi',            description: 'Vibrant and colorful Haldi ceremony decorations with traditional touch.',                         type: 'traditional', sortOrder: 6 },
+  { id: 7,  name: 'Mehandi Ceremony',            slug: 'mehandi',          description: 'Elegant Mehandi ceremony decorations with floral and traditional elements.',                      type: 'traditional', sortOrder: 7 },
+  { id: 8,  name: 'Baby Shower',                 slug: 'baby-shower',      description: 'Adorable and heartwarming baby shower decorations for your little one.',                          type: 'traditional', sortOrder: 8 },
+  { id: 9,  name: 'Naming Ceremony',             slug: 'naming-ceremony',  description: 'Sacred and beautiful naming ceremony decorations with traditional elements.',                     type: 'traditional', sortOrder: 9 },
+  { id: 10, name: 'Housewarming Ceremony',       slug: 'housewarming',     description: 'Auspicious and beautiful housewarming ceremony decorations.',                                    type: 'traditional', sortOrder: 10 },
+  { id: 11, name: 'Fog Effects',                 slug: 'fog-effects',      description: 'Magical fog effects that create a dreamy atmosphere for your event.',                             type: 'effects',     sortOrder: 11 },
+  { id: 12, name: 'Cold Pyro / Sparkle Effects', slug: 'sparkle-effects',  description: 'Spectacular cold pyro and sparkle effects for grand entrances and celebrations.',                 type: 'effects',     sortOrder: 12 },
+  { id: 13, name: 'Bubble Effects',              slug: 'bubble-effects',   description: 'Enchanting bubble effects that add a magical touch to any event.',                               type: 'effects',     sortOrder: 13 },
+  { id: 14, name: 'Laser Light Shows',           slug: 'laser-shows',      description: 'Breathtaking laser light shows that transform any venue into a visual masterpiece.',              type: 'effects',     sortOrder: 14 },
+  { id: 15, name: 'Smoke Effects',               slug: 'smoke-effects',    description: 'Professional smoke effects for dramatic entrances and atmosphere creation.',                      type: 'effects',     sortOrder: 15 },
+  { id: 16, name: 'Stage Lighting',              slug: 'stage-lighting',   description: 'Professional stage lighting setups that make your event shine.',                                  type: 'effects',     sortOrder: 16 },
+  { id: 17, name: 'LED Decoration',              slug: 'led-decoration',   description: 'Modern LED decoration setups that create stunning visual displays.',                              type: 'effects',     sortOrder: 17 },
+  { id: 18, name: 'Grand Couple Entry',          slug: 'couple-entry',     description: 'Spectacular grand couple entry arrangements with special effects.',                               type: 'effects',     sortOrder: 18 },
+  { id: 19, name: 'Special Entry Effects',       slug: 'special-entry',    description: 'Customized special entry effects for a memorable first impression.',                             type: 'effects',     sortOrder: 19 },
+  { id: 20, name: 'Dance Floor Effects',         slug: 'dance-floor',      description: 'Dynamic dance floor effects that keep the energy high all night long.',                          type: 'effects',     sortOrder: 20 },
+]
+
 export default function ServicesPage() {
-  const [categories, setCategories] = useState<Category[]>([])
-  const [loading, setLoading] = useState(true)
+  const [categories, setCategories] = useState<Category[]>(FALLBACK_CATEGORIES)
 
   useEffect(() => {
     fetch('/api/categories')
       .then(r => r.json())
-      .then(data => { setCategories(data); setLoading(false) })
-      .catch(() => setLoading(false))
+      .then(data => { if (Array.isArray(data) && data.length > 0) setCategories(data) })
+      .catch(() => { /* use fallback */ })
   }, [])
 
-  const traditional = categories.filter(c => c.type === 'traditional')
-  const effects = categories.filter(c => c.type === 'effects')
+  const traditional = categories.filter(c => c.type === 'traditional').sort((a, b) => a.sortOrder - b.sortOrder)
+  const effects     = categories.filter(c => c.type === 'effects').sort((a, b) => a.sortOrder - b.sortOrder)
 
   return (
     <div className="bg-black min-h-screen pt-24 pb-16">
@@ -39,39 +62,33 @@ export default function ServicesPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4">
-        {loading ? (
-          <div className="text-center text-gold-500 py-20">Loading services...</div>
-        ) : (
-          <>
-            {/* Traditional Events */}
-            <div className="mb-16">
-              <div className="flex items-center gap-4 mb-10">
-                <div className="gold-divider w-12" style={{ margin: 0 }} />
-                <h2 className="font-serif text-3xl font-bold text-gold-500">Traditional Events</h2>
-                <div className="flex-1 h-px bg-gradient-to-r from-gold-500/50 to-transparent" />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                {traditional.map(cat => (
-                  <ServiceCard key={cat.id} cat={cat} icon={SERVICE_ICONS[cat.slug] || '🎪'} />
-                ))}
-              </div>
-            </div>
+        {/* Traditional Events */}
+        <div className="mb-16">
+          <div className="flex items-center gap-4 mb-10">
+            <div className="w-12 h-0.5 bg-gradient-to-r from-transparent to-gold-500" />
+            <h2 className="font-serif text-3xl font-bold text-gold-500">Traditional Events</h2>
+            <div className="flex-1 h-px bg-gradient-to-r from-gold-500/50 to-transparent" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {traditional.map(cat => (
+              <ServiceCard key={cat.id} cat={cat} icon={SERVICE_ICONS[cat.slug] || '🎪'} />
+            ))}
+          </div>
+        </div>
 
-            {/* Special Effects */}
-            <div>
-              <div className="flex items-center gap-4 mb-10">
-                <div className="gold-divider w-12" style={{ margin: 0 }} />
-                <h2 className="font-serif text-3xl font-bold text-gold-500">Special Effects & Entertainment</h2>
-                <div className="flex-1 h-px bg-gradient-to-r from-gold-500/50 to-transparent" />
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-                {effects.map(cat => (
-                  <ServiceCard key={cat.id} cat={cat} icon={SERVICE_ICONS[cat.slug] || '🎆'} />
-                ))}
-              </div>
-            </div>
-          </>
-        )}
+        {/* Special Effects */}
+        <div>
+          <div className="flex items-center gap-4 mb-10">
+            <div className="w-12 h-0.5 bg-gradient-to-r from-transparent to-gold-500" />
+            <h2 className="font-serif text-3xl font-bold text-gold-500">Special Effects & Entertainment</h2>
+            <div className="flex-1 h-px bg-gradient-to-r from-gold-500/50 to-transparent" />
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            {effects.map(cat => (
+              <ServiceCard key={cat.id} cat={cat} icon={SERVICE_ICONS[cat.slug] || '🎆'} />
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   )
@@ -80,33 +97,39 @@ export default function ServicesPage() {
 function ServiceCard({ cat, icon }: { cat: Category; icon: string }) {
   return (
     <div className="card-luxury flex flex-col hover:-translate-y-2 transition-all duration-300 group">
-      <div className="relative h-48 overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-800 flex items-center justify-center">
-        {(cat as any).coverImage ? (
-          <img src={(cat as any).coverImage} alt={cat.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
+      {/* Cover image area */}
+      <div className="relative h-44 overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-800 flex items-center justify-center">
+        {cat.coverImage ? (
+          <img src={cat.coverImage} alt={cat.name} className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" />
         ) : (
-          <div className="text-center">
-            <div className="text-6xl mb-2">{icon}</div>
-          </div>
+          <span className="text-7xl opacity-60">{icon}</span>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+        <span className="absolute bottom-3 left-3 text-3xl">{icon}</span>
       </div>
+
       <div className="p-5 flex flex-col flex-1">
-        <div className="flex items-center gap-2 mb-2">
-          <span className="text-2xl">{icon}</span>
-          <h3 className="font-serif font-bold text-gold-400 text-lg group-hover:text-gold-300 transition-colors">{cat.name}</h3>
-        </div>
+        <h3 className="font-serif font-bold text-gold-400 text-lg mb-2 group-hover:text-gold-300 transition-colors leading-snug">
+          {cat.name}
+        </h3>
         <p className="text-white/60 text-sm mb-5 flex-1 leading-relaxed">{cat.description}</p>
         <div className="flex gap-2 flex-wrap">
-          <Link to={`/gallery/${cat.slug}?tab=photos`}
-            className="flex-1 text-center border border-gold-500/40 text-gold-500 text-xs font-medium py-2 px-3 rounded-lg hover:bg-gold-500 hover:text-black transition-all">
+          <Link
+            to={`/gallery/${cat.slug}?tab=photos`}
+            className="flex-1 text-center border border-gold-500/40 text-gold-500 text-xs font-medium py-2 px-3 rounded-lg hover:bg-gold-500 hover:text-black transition-all"
+          >
             📷 Gallery
           </Link>
-          <Link to={`/gallery/${cat.slug}?tab=videos`}
-            className="flex-1 text-center border border-gold-500/40 text-gold-500 text-xs font-medium py-2 px-3 rounded-lg hover:bg-gold-500 hover:text-black transition-all">
+          <Link
+            to={`/gallery/${cat.slug}?tab=videos`}
+            className="flex-1 text-center border border-gold-500/40 text-gold-500 text-xs font-medium py-2 px-3 rounded-lg hover:bg-gold-500 hover:text-black transition-all"
+          >
             🎬 Videos
           </Link>
-          <Link to={`/contact?event=${cat.name}`}
-            className="w-full text-center bg-gold-500 text-black text-xs font-semibold py-2 px-3 rounded-lg hover:bg-gold-400 transition-all mt-1">
+          <Link
+            to={`/contact?event=${encodeURIComponent(cat.name)}`}
+            className="w-full text-center bg-gold-500 text-black text-xs font-semibold py-2 px-3 rounded-lg hover:bg-gold-400 transition-all mt-1"
+          >
             Enquire Now
           </Link>
         </div>
