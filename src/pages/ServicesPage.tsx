@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 
 interface Category {
-  id: number; name: string; slug: string; description: string; type: string; sortOrder: number
+  id: number; name: string; slug: string; description: string; type: string; sortOrder: number; coverImage?: string
 }
 
 const SERVICE_ICONS: Record<string, string> = {
