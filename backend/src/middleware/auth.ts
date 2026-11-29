@@ -4,6 +4,7 @@ import jwt from 'jsonwebtoken';
 export interface AuthRequest extends Request {
   adminId?: number;
   adminEmail?: string;
+  params: Record<string, string>;
 }
 
 export const authenticateAdmin = (req: AuthRequest, res: Response, next: NextFunction): void => {
