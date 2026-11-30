@@ -5,6 +5,7 @@ import WhatsAppFloat from './components/WhatsAppFloat'
 import HomePage from './pages/HomePage'
 import ServicesPage from './pages/ServicesPage'
 import CategoryGalleryPage from './pages/CategoryGalleryPage'
+import GalleryPage from './pages/GalleryPage'
 import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import AdminLogin from './pages/admin/AdminLogin'
@@ -32,6 +33,7 @@ export default function App() {
             {/* Public Routes */}
             <Route path="/" element={<><Navbar /><HomePage /><Footer /><WhatsAppFloat /></>} />
             <Route path="/services" element={<><Navbar /><ServicesPage /><Footer /><WhatsAppFloat /></>} />
+            <Route path="/gallery" element={<><Navbar /><GalleryPage /><Footer /><WhatsAppFloat /></>} />
             <Route path="/gallery/:slug" element={<><Navbar /><CategoryGalleryPage /><Footer /><WhatsAppFloat /></>} />
             <Route path="/about" element={<><Navbar /><AboutPage /><Footer /><WhatsAppFloat /></>} />
             <Route path="/contact" element={<><Navbar /><ContactPage /><Footer /><WhatsAppFloat /></>} />

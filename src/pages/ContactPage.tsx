@@ -176,11 +176,29 @@ export default function ContactPage() {
         </div>
       </div>
 
-      {/* Google Maps embed if available */}
-      {settings.maps_embed && (
+      {/* Location Map */}
+      {settings.location && (
         <div className="max-w-6xl mx-auto px-4 mt-10">
-          <div className="card-luxury overflow-hidden rounded-2xl h-80">
-            <iframe src={settings.maps_embed} width="100%" height="100%" style={{ border: 0 }} allowFullScreen loading="lazy" title="RG Events Location" />
+          <div className="card-luxury overflow-hidden rounded-2xl">
+            {settings.maps_embed ? (
+              <iframe
+                src={settings.maps_embed.includes('embed') ? settings.maps_embed : `https://maps.google.com/maps?q=${encodeURIComponent(settings.location)}&output=embed`}
+                width="100%" height="320" style={{ border: 0 }} allowFullScreen loading="lazy" title="RG Events Location"
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center py-12 gap-4 text-center px-6">
+                <span className="text-5xl">📍</span>
+                <h4 className="font-serif text-2xl text-gold-500 font-bold">Find Us Here</h4>
+                <p className="text-white/70 text-lg">{settings.location}</p>
+                <a
+                  href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(settings.location)}`}
+                  target="_blank" rel="noopener noreferrer"
+                  className="btn-gold mt-2"
+                >
+                  🗺️ Open in Google Maps
+                </a>
+              </div>
+            )}
           </div>
         </div>
       )}
